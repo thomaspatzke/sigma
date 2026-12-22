@@ -1,0 +1,36 @@
+title: Remote Symbolic Link Evaluation Enabled Via Registry
+id: e48aa0a8-dbbb-4528-b832-d2f10d6144ae
+related:
+    - id: c0b2768a-dd06-4671-8339-b16ca8d1f27f
+      type: similar
+status: experimental
+description: |
+    Detects the registry values that enable the evaluation of remote-to-local or remote-to-remote symbolic links.
+    Both are disabled by default. Ransomware such as BlackCat (ALPHV) enables them before the encryption,
+    so that symbolic links on remote shares are followed. The same change is usually made with "fsutil behavior set SymlinkEvaluation".
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1222/T1222.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1222.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\SymlinkRemoteToLocalEvaluation'
+            - '\SymlinkRemoteToRemoteEvaluation'
+        Details: 'DWORD (0x00000001)'
+    condition: selection
+falsepositives:
+    - Administrators that enable remote symbolic links for file servers or DFS environments
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Enable Local and Remote Symbolic Links via reg.exe'
+      technique: T1222
+      atomic_guid: 78bef0d4-57fb-417d-a67a-b75ae02ea3ab

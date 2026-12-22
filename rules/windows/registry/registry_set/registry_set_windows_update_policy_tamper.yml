@@ -1,0 +1,57 @@
+title: Windows Update Disabled Or Restricted Via Registry Policy
+id: 41ab955a-f2c0-421d-9a27-8fe9fc1cd5f6
+status: experimental
+description: |
+    Detects changes to the Windows Update policy values in the registry that disable automatic updates, stop the
+    system from connecting to the Windows Update servers or suppress the automatic restart after an update.
+    Malware such as RedLine Stealer sets these values directly to keep a compromised system unpatched.
+    Changes applied by Group Policy are written by the Group Policy client service and are excluded.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_enabled:
+        TargetObject|endswith:
+            - '\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoUpdate'
+            - '\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU\NoAutoRebootWithLoggedOnUsers'
+            - '\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\DoNotConnectToWindowsUpdateInternetLocations'
+        Details: 'DWORD (0x00000001)'
+    selection_au_options:
+        TargetObject|endswith: '\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU\AUOptions'
+        Details:
+            - 'DWORD (0x00000001)'
+            - 'DWORD (0x00000002)'
+    filter_main_group_policy:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrative scripts and management software that configure Windows Update without Group Policy or MDM
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Disable Windows OS Auto Update'
+      technique: T1112
+      atomic_guid: 01b20ca8-c7a3-4d86-af59-059f15ed5474
+    - type: atomic-red-team
+      name: 'Disable Windows Auto Reboot for current logon user'
+      technique: T1112
+      atomic_guid: 396f997b-c5f8-4a96-bb2c-3c8795cf459d
+    - type: atomic-red-team
+      name: 'Windows Auto Update Option to Notify before download'
+      technique: T1112
+      atomic_guid: 335a6b15-b8d2-4a3f-a973-ad69aa2620d7
+    - type: atomic-red-team
+      name: 'Do Not Connect To Win Update'
+      technique: T1112
+      atomic_guid: d1de3767-99c2-4c6c-8c5a-4ba4586474c8

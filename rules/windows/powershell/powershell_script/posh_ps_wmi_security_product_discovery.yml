@@ -1,0 +1,37 @@
+title: Security Product Discovery Via WMI In PowerShell
+id: cf6da79d-329e-4b29-87c5-b3b70325c2ec
+related:
+    - id: e568650b-5dcd-4658-8f34-ded0b1e13992
+      type: similar
+status: experimental
+description: |
+    Detects PowerShell code that queries the WMI namespace "SecurityCenter2" for the installed antivirus, antispyware or firewall products.
+    Attackers and malware run this query to find out which security software protects a system.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1518.001/T1518.001.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1518.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_namespace:
+        ScriptBlockText|contains: 'SecurityCenter'
+    selection_class:
+        ScriptBlockText|contains:
+            - 'AntiVirusProduct'
+            - 'AntiSpywareProduct'
+            - 'FirewallProduct'
+    condition: all of selection_*
+falsepositives:
+    - Inventory and compliance scripts
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Security Software Discovery - AV Discovery via Get-CimInstance and Get-WmiObject cmdlets'
+      technique: T1518.001
+      atomic_guid: 015cd268-996e-4c32-8347-94c80c6286ee

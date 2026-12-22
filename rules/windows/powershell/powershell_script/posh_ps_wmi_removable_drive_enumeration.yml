@@ -1,0 +1,38 @@
+title: Removable Drives Enumerated Via WMI In PowerShell
+id: f1e3d76f-3cc2-4908-b2cc-1eaccb407808
+status: experimental
+description: |
+    Detects PowerShell code that queries the WMI class "Win32_LogicalDisk" for drives of the type 2 (removable disk).
+    Malware enumerates the removable drives to copy itself to them and to spread to other systems,
+    or to collect files from them.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1091/T1091.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.initial-access
+    - attack.lateral-movement
+    - attack.discovery
+    - attack.t1091
+    - attack.t1120
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_class:
+        ScriptBlockText|contains: 'Win32_LogicalDisk'
+    selection_type:
+        ScriptBlockText|contains:
+            - 'drivetype=2'
+            - 'drivetype = 2'
+            - 'drivetype -eq 2'
+    condition: all of selection_*
+falsepositives:
+    - Inventory and backup scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'USB Malware Spread Simulation'
+      technique: T1091
+      atomic_guid: d44b7297-622c-4be8-ad88-ec40d7563c75

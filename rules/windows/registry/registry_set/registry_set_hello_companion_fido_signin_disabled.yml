@@ -1,0 +1,41 @@
+title: Companion Device Or FIDO Sign-In Disabled Via Registry Policy
+id: 6845eca8-46e4-435a-a6a8-72f870093b49
+status: experimental
+description: |
+    Detects the policy values that disable the sign-in with a Windows Hello companion device or with an external FIDO security key.
+    Attackers set these values to force users back to password based sign-in, which is easier to capture or to guess.
+    Changes applied by Group Policy are written by the Group Policy client service and are excluded.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\SOFTWARE\Policies\Microsoft\SecondaryAuthenticationFactor\AllowSecondaryAuthenticationDevice'
+            - '\SOFTWARE\Policies\Microsoft\FIDO\AllowExternalDeviceSignon'
+        Details: 'DWORD (0x00000000)'
+    filter_main_group_policy:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrative scripts that set the policy without Group Policy or MDM
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Activities To Disable Secondary Authentication Detected By Modified Registry Value.'
+      technique: T1112
+      atomic_guid: c26fb85a-fa50-4fab-a64a-c51f5dc538d5
+    - type: atomic-red-team
+      name: 'Activities To Disable Microsoft [FIDO Aka Fast IDentity Online] Authentication Detected By Modified Registry Value.'
+      technique: T1112
+      atomic_guid: ffeddced-bb9f-49c6-97f0-3d07a509bf94

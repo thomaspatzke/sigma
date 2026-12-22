@@ -1,0 +1,35 @@
+title: PowerShell History Logging Changed Via AddToHistoryHandler
+id: 4cfaf085-69e4-43fc-b637-51cb5b07af86
+related:
+    - id: 602f5669-6927-4688-84db-0d4b7afb2150
+      type: similar
+status: experimental
+description: |
+    Detects the use of "Set-PSReadLineOption" with the parameter "AddToHistoryHandler".
+    The handler decides for each command whether it is written to the PowerShell history file.
+    A handler that returns "$false" keeps all commands of the session out of the history file.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.003/T1070.003.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.stealth
+    - attack.t1070.003
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'Set-PSReadLineOption'
+            - 'AddToHistoryHandler'
+    condition: selection
+falsepositives:
+    - PowerShell profiles that keep commands with secrets out of the history file
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Set Custom AddToHistoryHandler to Avoid History File Logging'
+      technique: T1070.003
+      atomic_guid: 1d0d9aa6-6111-4f89-927b-53e8afae7f94

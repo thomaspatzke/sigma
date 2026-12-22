@@ -1,0 +1,56 @@
+title: File Transfer To Or From Remote Host Via Scp, Sftp Or Pscp
+id: 74e59da9-8152-41f1-98b2-e70aec8d9e47
+status: experimental
+description: |
+    Detects the execution of the OpenSSH tools scp.exe and sftp.exe or of the PuTTY tools pscp.exe and psftp.exe
+    with a remote location in the form "user@host:" in the command line.
+    Attackers use these tools to bring their tools to a system or to copy data from it.
+    This rule is meant for threat hunting, since the tools are also used for regular administration.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1105/T1105.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.exfiltration
+    - attack.t1105
+    - attack.t1048
+    - detection.threat-hunting
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\scp.exe'
+            - '\sftp.exe'
+            - '\pscp.exe'
+            - '\psftp.exe'
+    selection_remote:
+        CommandLine|re: '[^\s@]+@[^\s@:]+:'
+    condition: all of selection_*
+falsepositives:
+    - Administrators and scripts that copy files with scp or sftp
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Remote File Copy using PSCP'
+      technique: T1105
+      atomic_guid: c82b1e60-c549-406f-9b00-0a8ae31c9cfe
+    - type: atomic-red-team
+      name: 'Windows push file using scp.exe'
+      technique: T1105
+      atomic_guid: 2a4b0d29-e5dd-4b66-b729-07423ba1cd9d
+    - type: atomic-red-team
+      name: 'Windows pull file using scp.exe'
+      technique: T1105
+      atomic_guid: 401667dc-05a6-4da0-a2a7-acfe4819559c
+    - type: atomic-red-team
+      name: 'Windows push file using sftp.exe'
+      technique: T1105
+      atomic_guid: 205e676e-0401-4bae-83a5-94b8c5daeb22
+    - type: atomic-red-team
+      name: 'Windows pull file using sftp.exe'
+      technique: T1105
+      atomic_guid: 3d25f1f2-55cb-4a41-a523-d17ad4cfba19

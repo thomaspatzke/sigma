@@ -1,0 +1,36 @@
+title: System Language Discovery Via Wmic.EXE
+id: c9801c4b-0c9b-439b-b6e8-9da9dc893d27
+status: experimental
+description: |
+    Detects the use of wmic.exe to query the locale and the languages of the operating system.
+    Malware checks the system language to avoid the infection of systems in certain countries.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1614.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\wmic.exe'
+        - OriginalFileName: 'wmic.exe'
+    selection_class:
+        CommandLine|contains: ' os '
+    selection_property:
+        CommandLine|contains:
+            - 'Locale'
+            - 'OSLanguage'
+            - 'MUILanguages'
+    condition: all of selection_*
+falsepositives:
+    - Inventory scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Discover System Language with WMIC'
+      technique: T1614.001
+      atomic_guid: 4758003d-db14-4959-9c0f-9e87558ac69e

@@ -1,0 +1,41 @@
+title: System Language Discovery Via PowerShell
+id: cefe4263-3a48-41b8-accd-cc23a6417ca7
+status: experimental
+description: |
+    Detects PowerShell cmdlets that return the language, the locale or the culture of the system or the user.
+    Malware checks these settings to avoid the infection of systems in certain countries.
+    This rule is meant for threat hunting, since many legitimate scripts use the same cmdlets.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1614.001/T1614.001.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1614.001
+    - detection.threat-hunting
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains:
+            - 'Get-WinSystemLocale'
+            - 'Get-WinUserLanguageList'
+            - 'Get-WinUILanguageOverride'
+            - 'Get-Culture'
+            - 'Get-UICulture'
+    condition: selection
+falsepositives:
+    - Scripts and modules that format their output for the language of the user
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Discover System Language with Powershell'
+      technique: T1614.001
+      atomic_guid: 1f23bfe8-36d4-49ce-903a-19a1e8c6631b
+    - type: atomic-red-team
+      name: 'Identify System Locale and Regional Settings with PowerShell'
+      technique: T1082
+      atomic_guid: ce479c1a-e8fa-42b2-812a-96b0f2f4d28a

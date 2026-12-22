@@ -1,0 +1,31 @@
+title: Windows Prefetch Disabled Via Registry
+id: 7a32f66b-a4de-4060-aa20-8a854cc689b2
+status: experimental
+description: |
+    Detects the value "EnablePrefetcher" being set to 0, which disables the creation of Windows Prefetch files.
+    Prefetch files are a common forensic source for evidence of program execution.
+    Attackers disable the prefetcher to leave fewer traces of the tools they run.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.defense-impairment
+    - attack.t1112
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: '\Control\Session Manager\Memory Management\PrefetchParameters\EnablePrefetcher'
+        Details: 'DWORD (0x00000000)'
+    condition: selection
+falsepositives:
+    - System tuning tools and administrators that disable the prefetcher on systems with solid state disks
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Disable Windows Prefetch Through Registry'
+      technique: T1112
+      atomic_guid: 7979dd41-2045-48b2-a54e-b1bc2415c9da

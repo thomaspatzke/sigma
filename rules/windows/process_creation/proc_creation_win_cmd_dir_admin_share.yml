@@ -1,0 +1,36 @@
+title: Administrative Share Content Listed Via Dir Command
+id: 0e152567-60b4-403f-bf7c-7838b76e4840
+status: experimental
+description: |
+    Detects the use of the "dir" command of the command prompt with the UNC path of an administrative share (C$, ADMIN$ or IPC$).
+    Attackers list these shares to check whether their account has administrative access to a remote system before they move laterally.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1135/T1135.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1135
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\cmd.exe'
+        - OriginalFileName: 'Cmd.Exe'
+    selection_dir:
+        CommandLine|contains: 'dir \\\\'
+    selection_share:
+        CommandLine|contains:
+            - '\c$'
+            - '\admin$'
+            - '\ipc$'
+    condition: all of selection_*
+falsepositives:
+    - Administrators that browse the administrative shares of remote systems
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Network Share Discovery via dir command'
+      technique: T1135
+      atomic_guid: 13daa2cf-195a-43df-a8bd-7dd5ffb607b5

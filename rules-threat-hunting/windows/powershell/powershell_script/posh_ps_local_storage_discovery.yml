@@ -1,0 +1,46 @@
+title: Local Storage Discovery Via PowerShell
+id: daf4d28c-32e0-42fb-b9ad-e421f393fd9e
+status: experimental
+description: |
+    Detects PowerShell cmdlets that list the drives and volumes of a system.
+    Attackers enumerate the local storage to find the data they want to collect, encrypt or destroy.
+    This rule is meant for threat hunting, since administrative scripts use the same cmdlets.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1680/T1680.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1680
+    - detection.threat-hunting
+logsource:
+    category: ps_script
+    product: windows
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_psdrive:
+        ScriptBlockText|contains:
+            - 'Get-PSDrive'
+            - 'gdr '
+        ScriptBlockText|contains|all:
+            - '-PSProvider'
+            - 'FileSystem'
+    selection_volume:
+        ScriptBlockText|contains: 'Get-Volume'
+    filter_main_module:
+        # Definition of the cmdlet in the Storage module, which is logged when the module is loaded
+        ScriptBlockText|contains: '__cmdletization_'
+    condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+    - Administrative, inventory and backup scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Local Storage Discovery via PSDrive'
+      technique: T1680
+      atomic_guid: 3a4d51bd-b0f5-4249-821c-ba8997c42c00
+    - type: atomic-red-team
+      name: 'Enumerate Available Drives via gdr'
+      technique: T1082
+      atomic_guid: c187c9bc-4511-40b3-aa10-487b2c70b6a5

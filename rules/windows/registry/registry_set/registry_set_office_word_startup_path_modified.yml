@@ -1,0 +1,32 @@
+title: Microsoft Word Startup Path Modified Via Registry
+id: 690ee1d1-0724-4360-bed7-215188bcffd6
+status: experimental
+description: |
+    Detects a change of the value "STARTUP-PATH" in the Microsoft Word options.
+    Word loads every template and add-in from this folder when it starts.
+    An attacker can point the value to a folder under their control to get persistence.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546/T1546.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.t1137
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Software\Microsoft\Office\'
+        TargetObject|endswith: '\Word\Options\STARTUP-PATH'
+    filter_main_word:
+        Image|endswith: '\WINWORD.EXE'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Deployment scripts that set a shared startup folder for Word templates
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: 'Persistence using STARTUP-PATH in MS-WORD'
+      technique: T1546
+      atomic_guid: f0027655-25ef-47b0-acaf-3d83d106156c

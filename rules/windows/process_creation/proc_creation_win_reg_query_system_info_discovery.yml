@@ -1,0 +1,53 @@
+title: System Information Discovery Via Reg.EXE Query
+id: 89c806d0-3c03-4916-8dc2-e1200bf719b6
+status: experimental
+description: |
+    Detects the use of reg.exe to query registry keys that reveal the BIOS version, the geographic location,
+    the boot options or the state of the Software Inventory Logging of a system.
+    Malware queries these keys to recognise virtual machines and sandboxes, to find out in which country the system is located
+    and to check whether the system was started in safe mode.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1082/T1082.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1012/T1012.md
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.discovery
+    - attack.t1012
+    - attack.t1082
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\reg.exe'
+        - OriginalFileName: 'reg.exe'
+    selection_flag:
+        CommandLine|contains: ' query '
+    selection_key:
+        CommandLine|contains:
+            - '\HARDWARE\DESCRIPTION\System'
+            - '\Control Panel\International\Geo'
+            - 'SystemStartOptions'
+            - '\SoftwareInventoryLogging'
+    condition: all of selection_*
+falsepositives:
+    - Inventory and support scripts
+level: low
+simulation:
+    - type: atomic-red-team
+      name: 'Check Software Inventory Logging (SIL) status via Registry'
+      technique: T1012
+      atomic_guid: 5c784969-1d43-4ac7-8c3d-ed6d025ed10d
+    - type: atomic-red-team
+      name: 'Inspect SystemStartOptions Value in Registry'
+      technique: T1012
+      atomic_guid: 96257079-cdc1-4aba-8705-3146e94b6dce
+    - type: atomic-red-team
+      name: 'Check computer location'
+      technique: T1082
+      atomic_guid: 96be6002-9200-47db-94cb-c3e27de1cb36
+    - type: atomic-red-team
+      name: 'BIOS Information Discovery through Registry'
+      technique: T1082
+      atomic_guid: f2f91612-d904-49d7-87c2-6c165d23bead
