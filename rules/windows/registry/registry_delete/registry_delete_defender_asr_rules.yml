@@ -1,0 +1,40 @@
+title: Microsoft Defender ASR Rules Deleted From Registry
+id: bdc577a6-1cb2-416a-a2f1-0ff68600910b
+status: experimental
+description: |
+    Detects the deletion of the registry values that hold the configuration of the attack surface reduction rules of Microsoft Defender.
+    Without these values the rules are no longer enforced, which removes an important protection layer against common initial access and credential theft techniques.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: registry_delete
+    product: windows
+detection:
+    selection:
+        EventType: DeleteValue
+        TargetObject|contains:
+            - '\Windows Defender\Policy Manager\ASRRules'
+            - '\Windows Defender\Windows Defender Exploit Guard\ASR\Rules\'
+    filter_main_system:
+        Image:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\omadmclient.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Removal of attack surface reduction rules by management software that is not covered by the filter
+level: high
+simulation:
+    - type: atomic-red-team
+      name: Delete Microsoft Defender ASR Rules - InTune
+      technique: T1685
+      atomic_guid: eea0a6c2-84e9-4e8c-a242-ac585d28d0d1
+    - type: atomic-red-team
+      name: Delete Microsoft Defender ASR Rules - GPO
+      technique: T1685
+      atomic_guid: 0e7b8a4b-2ca5-4743-a9f9-96051abb6e50

@@ -1,0 +1,48 @@
+title: Remote Desktop Add-In DLL Registered Via Registry
+id: 1126beae-737b-4fec-8baa-b383507a2a04
+status: experimental
+description: |
+    Detects the registration of a DLL as extension or add-in of the Remote Desktop client or the Remote Desktop services in the registry.
+    The DLLs that are referenced by "ClxDllPath" and by the add-in keys are loaded when "mstsc.exe" starts or when a Remote Desktop session is established, which can be abused for persistence and for access to the data of the session.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546/T1546.md
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1547/T1547.md
+    - https://learn.microsoft.com/en-us/windows/win32/termserv/virtual-channel-client-registration
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1546
+    - attack.t1547
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_clx:
+        TargetObject|endswith: '\Microsoft\Terminal Server Client\ClxDllPath'
+    selection_client_addin:
+        TargetObject|contains: '\Microsoft\Terminal Server Client\Default\AddIns\'
+        TargetObject|endswith: '\Name'
+    selection_server_addin:
+        TargetObject|contains: '\Control\Terminal Server\AddIns\'
+        TargetObject|endswith:
+            - '\Name'
+            - '\Path'
+    condition: 1 of selection_*
+falsepositives:
+    - Installation of legitimate software that extends the Remote Desktop client, for example printing, scanning or USB redirection solutions
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Load custom DLL on mstsc execution
+      technique: T1546
+      atomic_guid: 2db7852e-5a32-4ec7-937f-f4e027881700
+    - type: atomic-red-team
+      name: Persistence using automatic execution of custom DLL during RDP session
+      technique: T1546
+      atomic_guid: b7fc4c3f-fe6e-479a-ba27-ef91b88536e3
+    - type: atomic-red-team
+      name: Leverage Virtual Channels to execute custom DLL during successful RDP session
+      technique: T1547
+      atomic_guid: fdd45306-74f6-4ade-9a97-0a4895961228

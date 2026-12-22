@@ -1,0 +1,46 @@
+title: File Attribute Set To Hidden Or System Via PowerShell
+id: e651ebbd-901c-4572-9e4d-62c72e73e424
+status: experimental
+description: |
+    Detects PowerShell scripts that assign the "Hidden" or "System" attribute to a file or directory through the "Attributes" property.
+    Adversaries set these attributes to hide their files from the user and from directory listings.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1564.001/T1564.001.md
+    - https://learn.microsoft.com/en-us/dotnet/api/system.io.fileattributes
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.stealth
+    - attack.t1564.001
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection_property:
+        ScriptBlockText|re|i: '\.Attributes\s*[-+]?='
+    selection_value:
+        ScriptBlockText|contains:
+            - '"Hidden"'
+            - "'Hidden'"
+            - '::Hidden'
+            - '"System"'
+            - "'System'"
+            - 'FileAttributes]::System'
+    condition: all of selection_*
+falsepositives:
+    - Installation and administrative scripts that hide files and directories
+level: low
+simulation:
+    - type: atomic-red-team
+      name: Snake Malware Encrypted crmlog file
+      technique: T1027
+      atomic_guid: 7e47ee60-9dd1-4269-9c4f-97953b183268
+    - type: atomic-red-team
+      name: Create Windows Hidden File with powershell
+      technique: T1564.001
+      atomic_guid: 7f66d539-4fbe-4cfa-9a56-4a2bf660c58a
+    - type: atomic-red-team
+      name: Create Windows System File with powershell
+      technique: T1564.001
+      atomic_guid: d380c318-0b34-45cb-9dad-828c11891e43

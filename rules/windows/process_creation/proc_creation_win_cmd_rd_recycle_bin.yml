@@ -1,0 +1,40 @@
+title: Recycle Bin Deletion Via Rd/Rmdir Command
+id: 4255a66d-1f0c-4736-92e6-5b3e0082cfb8
+status: experimental
+description: |
+    Detects the recursive deletion of the "$Recycle.Bin" directory with the "rd" or "rmdir" command of the Windows command interpreter.
+    Ransomware and wipers were observed emptying the recycle bin of all users this way in order to prevent the recovery of deleted files.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.004/T1070.004.md
+    - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rd
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.stealth
+    - attack.t1070.004
+    - attack.impact
+    - attack.t1490
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\cmd.exe'
+        - OriginalFileName: 'Cmd.Exe'
+    selection_cmd:
+        CommandLine|contains:
+            - 'rd '
+            - 'rmdir '
+    selection_flag:
+        CommandLine|contains|windash: ' /s'
+    selection_target:
+        CommandLine|contains: '$Recycle.Bin'
+    condition: all of selection_*
+falsepositives:
+    - Administrators or cleanup scripts that reset a corrupted recycle bin
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Clears Recycle bin via rd
+      technique: T1070.004
+      atomic_guid: f723d13d-48dc-4317-9990-cf43a9ac0bf2

@@ -1,0 +1,33 @@
+title: Application Network Traffic Throttling Via New-NetQosPolicy
+id: 9f9cce80-126f-4be6-9dbe-40707a650f9c
+status: experimental
+description: |
+    Detects PowerShell scripts that create a QoS policy with the "New-NetQosPolicy" cmdlet that throttles the network traffic of a specific application.
+    Adversaries can limit the bandwidth of security agents to a few bits per second this way, which cuts the agent off from its cloud backend without stopping its process.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685/T1685.md
+    - https://learn.microsoft.com/en-us/powershell/module/netqos/new-netqospolicy
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    product: windows
+    category: ps_script
+    definition: 'Requirements: Script Block Logging must be enabled'
+detection:
+    selection:
+        ScriptBlockText|contains|all:
+            - 'New-NetQosPolicy'
+            - '-AppPathNameMatchCondition'
+            - '-ThrottleRateActionBitsPerSecond'
+    condition: selection
+falsepositives:
+    - Administrators that limit the bandwidth of backup or update software
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Throttle Cybersecurity Agent Network Traffic via QoS Policy
+      technique: T1685
+      atomic_guid: 7dd05b3e-0803-4852-9345-c494eb3e40fe

@@ -1,0 +1,32 @@
+title: Windows Security App Notifications Disabled Via Registry
+id: d97b0c65-c64b-4519-b044-a1d6144f35ce
+status: experimental
+description: |
+    Detects the registry modification that disables the notifications of the Windows Security app through the "DisableNotifications" or "DisableEnhancedNotifications" policy.
+    Without these notifications the user is not informed about detected threats or disabled protection features.
+references:
+    - https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1112/T1112.md
+    - https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/windows-defender-security-center/wdsc-hide-notifications
+author: Thomas Patzke (AI assisted)
+date: 2026-12-22
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith:
+            - '\Windows Defender Security Center\Notifications\DisableEnhancedNotifications'
+            - '\Windows Defender Security Center\Notifications\DisableNotifications'
+        Details: 'DWORD (0x00000001)'
+    condition: selection
+falsepositives:
+    - Hardened or kiosk systems on which administrators hide the notifications on purpose
+level: medium
+simulation:
+    - type: atomic-red-team
+      name: Disable Win Defender Notification
+      technique: T1112
+      atomic_guid: 12e03af7-79f9-4f95-af48-d3f12f28a260
