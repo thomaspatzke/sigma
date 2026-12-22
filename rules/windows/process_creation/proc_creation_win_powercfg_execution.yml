@@ -7,6 +7,7 @@ references:
     - https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options
 author: frack113
 date: 2022-11-18
+modified: 2026-12-22
 tags:
     - attack.stealth
 logsource:
@@ -25,9 +26,10 @@ detection:
               - 'VIDEOCONLOCK'
         # powercfg -change -standby-timeout-dc 3000
         # powercfg -change -standby-timeout-ac 3000
+        # powercfg /change standby-timeout-ac 0
         - CommandLine|contains|all:
-              - '-change '
-              - '-standby-timeout-'
+              - 'change '
+              - 'standby-timeout-'
     condition: all of selection_*
 falsepositives:
     - Unknown
