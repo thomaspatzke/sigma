@@ -328,6 +328,7 @@
             "service":{
                 "activitylogs":[],
                 "auditlogs":[],
+                "intuneauditlogs":[],
 				"riskdetection":[],
 				"pim":[],
                 "signinlogs":[]
